@@ -2,46 +2,73 @@
 
 import { useState } from "react";
 import Banner from "./Banner";
+import Combobox from "./Combobox";
 import Field from "./Field";
 import FileField from "./FileField";
 import SubmitButton from "./SubmitButton";
-import { FIELD_NAMES, WEBHOOK_URL_GR } from "@/config";
+import { BRANCHES, FIELD_NAMES, WEBHOOK_URL_GR } from "@/config";
 import { FILE_REQUIRED, fileTypeError } from "@/lib/validate";
 
+type Errors = { branch?: string; file?: string };
 type Status = "idle" | "submitting" | "success" | "error" | "unconfigured";
 
 export default function GrOnlyForm() {
+  const [branch, setBranch] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [formKey, setFormKey] = useState(0);
 
   const submitting = status === "submitting";
 
+  function clearError(key: keyof Errors) {
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function resetStatus() {
+    if (status !== "idle") setStatus("idle");
+  }
+
+  function handleBranch(value: string) {
+    setBranch(value);
+    clearError("branch");
+    resetStatus();
+  }
+
   function selectFile(next: File | null) {
     setFile(next);
-    setError("");
-    if (status !== "idle") setStatus("idle");
+    clearError("file");
+    resetStatus();
+  }
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!branch) next.branch = "Please select a branch.";
+    if (!file) {
+      next.file = FILE_REQUIRED;
+    } else {
+      const typeProblem = fileTypeError(file);
+      if (typeProblem) next.file = typeProblem;
+    }
+    return next;
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
 
-    if (!file) {
-      setError(FILE_REQUIRED);
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
       setStatus("idle");
       return;
     }
-
-    const typeProblem = fileTypeError(file);
-    if (typeProblem) {
-      setError(typeProblem);
-      setStatus("idle");
-      return;
-    }
-    setError("");
 
     if (!WEBHOOK_URL_GR) {
       setStatus("unconfigured");
@@ -52,7 +79,8 @@ export default function GrOnlyForm() {
 
     try {
       const formData = new FormData();
-      formData.append(FIELD_NAMES.gr, file, file.name);
+      formData.append(FIELD_NAMES.branch, branch);
+      if (file) formData.append(FIELD_NAMES.gr, file, file.name);
 
       const response = await fetch(WEBHOOK_URL_GR, {
         method: "POST",
@@ -63,7 +91,9 @@ export default function GrOnlyForm() {
         throw new Error(`The server responded with status ${response.status}.`);
       }
 
+      setBranch("");
       setFile(null);
+      setErrors({});
       setFormKey((key) => key + 1);
       setMessage((await response.text()).trim());
       setStatus("success");
@@ -80,7 +110,19 @@ export default function GrOnlyForm() {
       onSubmit={handleSubmit}
       className="flex flex-col gap-5"
     >
-      <Field id="gr" label="GR" error={error} hint="Excel file (.xlsx)">
+      <Field id="branch" label="Branch" error={errors.branch}>
+        <Combobox
+          id="branch"
+          options={BRANCHES}
+          value={branch}
+          onChange={handleBranch}
+          placeholder="Select or type a branch…"
+          invalid={Boolean(errors.branch)}
+          disabled={submitting}
+        />
+      </Field>
+
+      <Field id="gr" label="GR" error={errors.file} hint="Excel file (.xlsx)">
         <FileField
           id="gr"
           file={file}

@@ -25,12 +25,12 @@ export const ACCEPT = ".xlsx";
 
 ## Tabs
 
-| Tab            | Fields                    | Webhook       | On success                          |
-| -------------- | ------------------------- | ------------- | ----------------------------------- |
-| GR + Details   | Branch, Date, Month, Year, GR | `WEBHOOK_URL` | Opens the spreadsheet in a new tab (parses the Drive JSON) |
-| GR Only        | GR only                   | `WEBHOOK_URL_GR` | Shows the response text as-is       |
+| Tab            | Fields                          | Webhook       | On success                          |
+| -------------- | ------------------------------- | ------------- | ----------------------------------- |
+| Create New     | Branch, Date, Month, Year, GR   | `WEBHOOK_URL` | Opens the spreadsheet in a new tab (parses the Drive JSON) |
+| Update GR      | Branch, GR                      | `WEBHOOK_URL_GR` | Shows the response text as-is       |
 
-Both post `multipart/form-data` with the file under the key `GR`. Switching tabs discards the other tab's input.
+Both post `multipart/form-data` — Create New sends `branch`, `date`, `month`, `year`, `GR`; Update GR sends `branch`, `GR`. Switching tabs discards the other tab's input.
 
 On the n8n side, use a **Webhook** node and read the file from the binary property `GR`.
 
