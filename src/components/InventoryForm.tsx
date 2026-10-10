@@ -8,7 +8,7 @@ import FileField from "./FileField";
 import SubmitButton from "./SubmitButton";
 import { BRANCHES, FIELD_NAMES, WEBHOOK_URL } from "@/config";
 import { extractSheetUrl } from "@/lib/sheet-url";
-import { FILE_REQUIRED, fileTypeError } from "@/lib/validate";
+import { fileTypeError } from "@/lib/validate";
 
 type FormValues = {
   branch: string;
@@ -80,9 +80,7 @@ export default function InventoryForm() {
       next.year = "Enter a 4-digit year.";
     }
 
-    if (!values.file) {
-      next.file = FILE_REQUIRED;
-    } else {
+    if (values.file) {
       const typeProblem = fileTypeError(values.file);
       if (typeProblem) next.file = typeProblem;
     }
@@ -213,7 +211,7 @@ export default function InventoryForm() {
         </Field>
       </div>
 
-      <Field id="gr" label="GR" error={errors.file} hint="Excel file (.xlsx)">
+      <Field id="gr" label="GR" error={errors.file} hint="Excel file (.xlsx) — optional">
         <FileField
           id="gr"
           file={values.file}

@@ -10,7 +10,7 @@ A small Next.js app with a single form that submits to an n8n webhook.
 | Date   | Date picker (`YYYY-MM-DD`)     | Required                      |
 | Month  | Number                         | Required, 1–12                |
 | Year   | Text, prefilled `2026`         | Required, 4 digits            |
-| GR     | File picker (single `.xlsx`)   | Required                      |
+| GR     | File picker / drag & drop      | Optional, single `.xlsx`      |
 
 ## Configure
 
@@ -30,7 +30,7 @@ export const ACCEPT = ".xlsx";
 | Create New     | Branch, Date, Month, Year, GR   | `WEBHOOK_URL` | Opens the spreadsheet in a new tab (parses the Drive JSON) |
 | Update GR      | Branch, GR                      | `WEBHOOK_URL_GR` | Shows the response text as-is       |
 
-Both post `multipart/form-data` — Create New sends `branch`, `date`, `month`, `year`, `GR`; Update GR sends `branch`, `GR`. Switching tabs discards the other tab's input.
+Both post `multipart/form-data` — Create New sends `branch`, `date`, `month`, `year` and `GR` when a file is chosen; Update GR sends `branch` plus `GR` when a file is chosen. Switching tabs discards the other tab's input.
 
 On the n8n side, use a **Webhook** node and read the file from the binary property `GR`.
 

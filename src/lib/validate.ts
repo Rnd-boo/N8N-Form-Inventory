@@ -1,7 +1,5 @@
 import { ACCEPT } from "@/config";
 
-export const FILE_REQUIRED = "Please attach the GR file.";
-
 /** Returns an error message when the file's extension is not in `ACCEPT`. */
 export function fileTypeError(file: File): string | undefined {
   const allowed = ACCEPT.split(",")

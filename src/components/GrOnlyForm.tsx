@@ -7,7 +7,7 @@ import Field from "./Field";
 import FileField from "./FileField";
 import SubmitButton from "./SubmitButton";
 import { BRANCHES, FIELD_NAMES, WEBHOOK_URL_GR } from "@/config";
-import { FILE_REQUIRED, fileTypeError } from "@/lib/validate";
+import { fileTypeError } from "@/lib/validate";
 
 type Errors = { branch?: string; file?: string };
 type Status = "idle" | "submitting" | "success" | "error" | "unconfigured";
@@ -50,9 +50,7 @@ export default function GrOnlyForm() {
   function validate(): Errors {
     const next: Errors = {};
     if (!branch) next.branch = "Please select a branch.";
-    if (!file) {
-      next.file = FILE_REQUIRED;
-    } else {
+    if (file) {
       const typeProblem = fileTypeError(file);
       if (typeProblem) next.file = typeProblem;
     }
@@ -80,6 +78,7 @@ export default function GrOnlyForm() {
     try {
       const formData = new FormData();
       formData.append(FIELD_NAMES.branch, branch);
+      // GR is optional — the n8n webhook must tolerate requests without it.
       if (file) formData.append(FIELD_NAMES.gr, file, file.name);
 
       const response = await fetch(WEBHOOK_URL_GR, {
@@ -122,7 +121,7 @@ export default function GrOnlyForm() {
         />
       </Field>
 
-      <Field id="gr" label="GR" error={errors.file} hint="Excel file (.xlsx)">
+      <Field id="gr" label="GR" error={errors.file} hint="Excel file (.xlsx) — optional">
         <FileField
           id="gr"
           file={file}
